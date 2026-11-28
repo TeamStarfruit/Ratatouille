@@ -7,9 +7,11 @@ import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+import dev.ryanhcode.sable.companion.SableCompanion;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -246,15 +248,27 @@ public class SpreaderBlockEntity extends KineticBlockEntity implements IAirCurre
     }
 
     public void addCorpBuffer(ArrayList<BlockPos> corps, BlockPos corpPos) {
-        BlockState corpState = level.getBlockState(corpPos);
-        if (!(corpState.getBlock() instanceof AirBlock)
+        SableCompanion companion = SableCompanion.INSTANCE;
+        Position origin = corpPos.getCenter();
+        BlockPos resolved = companion.runIncludingSubLevels(
+                level,
+                origin,
+                true,
+                companion.getContaining(level, corpPos),
+                (subLevel, pos) -> isGrowableTarget(pos) ? pos : null
+        );
+        if (resolved != null) {
+            corps.add(resolved);
+        }
+    }
+
+    private boolean isGrowableTarget(BlockPos pos) {
+        BlockState corpState = level.getBlockState(pos);
+        return !(corpState.getBlock() instanceof AirBlock)
                 && !(corpState.getBlock() instanceof GrassBlock)
                 && !(corpState.getBlock() instanceof TallGrassBlock)
                 && corpState.getBlock() instanceof BonemealableBlock growable
-                && growable.isValidBonemealTarget(level, corpPos, corpState)
-        ) {
-            corps.add(corpPos);
-        }
+                && growable.isValidBonemealTarget(level, pos, corpState);
     }
 
     public int getProcessingLevel() {

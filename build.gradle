@@ -16,6 +16,14 @@ repositories {
     maven { url = "https://www.cursemaven.com" }
     maven { url = "https://api.modrinth.com/maven" }
     maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven" }
+    exclusiveContent {
+        forRepository {
+            maven { url = "https://maven.ryanhcode.dev/releases" }
+        }
+        filter {
+            includeGroup("dev.ryanhcode.sable-companion")
+        }
+    }
 }
 
 boolean dev = System.getenv("RELEASE") == null || System.getenv("RELEASE") == "false"
@@ -108,6 +116,12 @@ dependencies {
     compileOnly("maven.modrinth:sodium:mc${minecraft_version}-${sodium_version}-neoforge")
 
     implementation("curse.maven:farmers-delight-398521:${farmers_delight_version}")
+
+    jarJar(api("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:[${sable_companion_version},)")) {
+        version {
+            prefer(sable_companion_version)
+        }
+    }
 //    implementation("curse.maven:create-central-kitchen-820977:${create_central_kitchen_version}")
 }
 
