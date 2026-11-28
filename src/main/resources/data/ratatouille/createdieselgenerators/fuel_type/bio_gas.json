@@ -1,0 +1,23 @@
+{
+  "fluid": [
+    "ratatouille:bio_gas",
+    "ratatouille:flowing_bio_gas"
+  ],
+  "sound_pitch": 1.2,
+  "normal": {
+    "speed": 64.0,
+    "strength": 1024.0,
+    "burn_rate": 0.1
+  },
+  "modular": {
+    "speed": 64.0,
+    "strength": 1536.0,
+    "burn_rate": 0.1
+  },
+  "huge": {
+    "speed": 128.0,
+    "strength": 3072.0,
+    "burn_rate": 0.1
+  },
+  "burner_multiplier": 0.4
+}
