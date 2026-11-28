@@ -1,4 +1,9 @@
 {
+  "remove": [
+    "minecraft:melon",
+    "minecraft:pumpkin",
+    "minecraft:cactus"
+  ],
   "values": [
     "minecraft:sugar_cane",
     "farmersdelight:straw",

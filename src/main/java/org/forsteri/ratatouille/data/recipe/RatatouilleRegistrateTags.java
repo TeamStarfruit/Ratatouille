@@ -3,6 +3,7 @@ package org.forsteri.ratatouille.data.recipe;
 import com.simibubi.create.foundation.data.TagGen;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -85,6 +86,11 @@ public class RatatouilleRegistrateTags {
                         CRItems.CAKE_BASE.get()
                 )
                 .addTag(Tags.Items.CROPS)
+                .remove(
+                        BuiltInRegistries.ITEM.getResourceKey(Items.MELON).orElseThrow().location(),
+                        BuiltInRegistries.ITEM.getResourceKey(Items.PUMPKIN).orElseThrow().location(),
+                        BuiltInRegistries.ITEM.getResourceKey(Items.CACTUS).orElseThrow().location()
+                )
                 .addTag(Tags.Items.FOODS_BERRY)
                 .addTag(CRTags.EGGS)
                 .addTag(CRTags.RAW_MEAT)
