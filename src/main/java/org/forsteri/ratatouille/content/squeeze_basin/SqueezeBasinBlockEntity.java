@@ -16,6 +16,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +42,7 @@ import org.forsteri.ratatouille.util.Lang;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,6 +57,8 @@ public class SqueezeBasinBlockEntity extends SmartBlockEntity implements IHaveGo
     protected LazyOptional<IFluidHandler> fluidCapability;
     int recipeBackupCheck;
     private boolean contentsChanged;
+    private final List<Direction> disabledPorts = new ArrayList<>();
+    private Direction preferredPort;
 
     public SqueezeBasinBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -115,6 +121,7 @@ public class SqueezeBasinBlockEntity extends SmartBlockEntity implements IHaveGo
     public void lazyTick() {
         super.lazyTick();
         if (!this.level.isClientSide) {
+            updateSpoutput();
             if (this.recipeBackupCheck-- <= 0) {
                 this.recipeBackupCheck = 20;
                 if (!this.isEmpty()) {
@@ -132,12 +139,62 @@ public class SqueezeBasinBlockEntity extends SmartBlockEntity implements IHaveGo
         super.write(compound, clientPacket);
         compound.put("InputItems", this.inputInventory.serializeNBT());
         compound.put("OutputItems", this.outputInventory.serializeNBT());
+        if (preferredPort != null)
+            compound.putString("PreferredPort", preferredPort.name());
+        ListTag disabled = new ListTag();
+        disabledPorts.forEach(direction -> disabled.add(StringTag.valueOf(direction.name())));
+        compound.put("DisabledPorts", disabled);
     }
 
     protected void read(CompoundTag compound, boolean clientPacket) {
         super.read(compound, clientPacket);
         this.inputInventory.deserializeNBT(compound.getCompound("InputItems"));
         this.outputInventory.deserializeNBT(compound.getCompound("OutputItems"));
+        preferredPort = compound.contains("PreferredPort") ? Direction.valueOf(compound.getString("PreferredPort")) : null;
+        disabledPorts.clear();
+        ListTag disabled = compound.getList("DisabledPorts", Tag.TAG_STRING);
+        for (int i = 0; i < disabled.size(); i++)
+            disabledPorts.add(Direction.valueOf(disabled.getString(i)));
+    }
+
+    public void onWrenched(Direction face) {
+        Direction port = getBlockState().getValue(SqueezeBasinBlock.FACING).getOpposite();
+        if (!face.getAxis().isHorizontal())
+            face = port.getClockWise();
+        disabledPorts.remove(face);
+        if (port == face) {
+            if (preferredPort == face)
+                preferredPort = null;
+            disabledPorts.add(face);
+        } else {
+            preferredPort = face;
+        }
+        updateSpoutput();
+    }
+
+    private void updateSpoutput() {
+        BlockState blockState = getBlockState();
+        if (!(blockState.getBlock() instanceof SqueezeBasinBlock))
+            return;
+        Direction currentFacing = blockState.getValue(SqueezeBasinBlock.FACING);
+        Direction port = null;
+        if (preferredPort != null && preferredPort.getAxis().isHorizontal() && !disabledPorts.contains(preferredPort))
+            port = preferredPort;
+        else {
+            for (Direction test : Direction.Plane.HORIZONTAL) {
+                if (SqueezeBasinBlock.canOutputTo(level, worldPosition, test) && !disabledPorts.contains(test))
+                    port = test;
+            }
+        }
+        if (port == null)
+            return;
+
+        Direction newFacing = port.getOpposite();
+        if (newFacing == currentFacing)
+            return;
+        level.setBlockAndUpdate(worldPosition, blockState.setValue(SqueezeBasinBlock.FACING, newFacing));
+        notifyChangeOfContents();
+        sendData();
     }
 
     public void invalidate() {

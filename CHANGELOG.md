@@ -2,5 +2,8 @@
 
 ## [Unreleased]
 
+### Added
+- Added quality-of-life improvements for the squeeze basin.
+
 ### Changed
-- Compost tower outputs different fluid at different fixed block height based on the fluid density.
+- Compost tower outputs different fluids at different fixed heights based on the fluid density.

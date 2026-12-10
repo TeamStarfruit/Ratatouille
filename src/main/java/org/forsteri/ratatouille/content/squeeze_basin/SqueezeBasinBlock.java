@@ -5,9 +5,12 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import com.simibubi.create.content.fluids.transfer.GenericItemFilling;
-import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
+import com.simibubi.create.content.logistics.funnel.FunnelBlock;
 import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.AirBlock;
@@ -83,6 +87,12 @@ public class SqueezeBasinBlock extends HorizontalDirectionalBlock implements IBE
                 IItemHandlerModifiable inv = (IItemHandlerModifiable)be.itemCapability.orElse(new ItemStackHandler(1));
                 boolean success = false;
 
+                if (pState.getValue(CASING)) {
+                    pPlayer.getInventory().placeItemBackInInventory(new ItemStack(CRItems.SAUSAGE_CASING.get()));
+                    pLevel.setBlockAndUpdate(pPos, pState.setValue(CASING, false));
+                    success = true;
+                }
+
                 for(int slot = 0; slot < inv.getSlots(); ++slot) {
                     ItemStack stackInSlot = inv.getStackInSlot(slot);
                     if (!stackInSlot.isEmpty()) {
@@ -107,6 +117,38 @@ public class SqueezeBasinBlock extends HorizontalDirectionalBlock implements IBE
     }
 
     @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        if (!context.getLevel().isClientSide)
+            withBlockEntityDo(context.getLevel(), context.getClickedPos(),
+                    be -> be.onWrenched(context.getClickedFace()));
+        return InteractionResult.SUCCESS;
+    }
+
+    public static boolean canOutputTo(BlockGetter world, BlockPos basinPos, Direction direction) {
+        BlockPos neighbour = basinPos.relative(direction);
+        BlockPos output = neighbour.below();
+        BlockState blockState = world.getBlockState(neighbour);
+
+        if (FunnelBlock.isFunnel(blockState)) {
+            if (FunnelBlock.getFunnelFacing(blockState) == direction)
+                return false;
+        } else if (!blockState.getCollisionShape(world, neighbour).isEmpty()) {
+            return false;
+        } else {
+            BlockEntity blockEntity = world.getBlockEntity(output);
+            if (blockEntity instanceof BeltBlockEntity belt) {
+                return belt.getSpeed() == 0 || belt.getMovementFacing() != direction.getOpposite();
+            }
+        }
+
+        DirectBeltInputBehaviour directBeltInputBehaviour =
+                BlockEntityBehaviour.get(world, output, DirectBeltInputBehaviour.TYPE);
+        if (directBeltInputBehaviour != null)
+            return directBeltInputBehaviour.canInsertFromSide(direction);
+        return false;
+    }
+
+    @Override
     public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos.above());
         return !(blockEntity instanceof MechanicalPressBlockEntity);
@@ -128,7 +170,14 @@ public class SqueezeBasinBlock extends HorizontalDirectionalBlock implements IBE
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction preferredFacing = preferredFacing = context.getHorizontalDirection().getOpposite();
-        return (BlockState)this.defaultBlockState().setValue(FACING, context.getPlayer() != null && context.getPlayer().isShiftKeyDown() ? preferredFacing : preferredFacing.getOpposite()).setValue(CASING, false);
+        Direction towardPlayer = context.getHorizontalDirection().getOpposite();
+        Direction port = towardPlayer;
+        for (Direction test : Direction.Plane.HORIZONTAL) {
+            if (canOutputTo(context.getLevel(), context.getClickedPos(), test)) {
+                port = test;
+                break;
+            }
+        }
+        return this.defaultBlockState().setValue(FACING, port.getOpposite()).setValue(CASING, false);
     }
 }
