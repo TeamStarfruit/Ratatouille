@@ -239,7 +239,7 @@ public class SpreaderBlockEntity  extends KineticBlockEntity implements IAirCurr
 
                     var aabb = new net.minecraft.world.phys.AABB(min, max);
                     level.getEntitiesOfClass(Animal.class, aabb).forEach(animal -> {
-                        if (!animal.isBaby() && !animal.isInLove()) adultAnimals.add(animal);
+                        if (animal.canFallInLove() && !animal.isInLove()) adultAnimals.add(animal);
                         if (animal.isBaby()) babyAnimals.add(animal);
                     });
                 } else {
@@ -249,7 +249,7 @@ public class SpreaderBlockEntity  extends KineticBlockEntity implements IAirCurr
 
                         var aabb = new net.minecraft.world.phys.AABB(corpPos).inflate(0.5);
                         level.getEntitiesOfClass(Animal.class, aabb).forEach(animal -> {
-                            if (!animal.isBaby() && !animal.isInLove()) adultAnimals.add(animal);
+                            if (animal.canFallInLove() && !animal.isInLove()) adultAnimals.add(animal);
                             if (animal.isBaby()) babyAnimals.add(animal);
                         });
                     }
@@ -284,7 +284,7 @@ public class SpreaderBlockEntity  extends KineticBlockEntity implements IAirCurr
                             if (tryAdultFirst) {
                                 if (!adultAnimals.isEmpty()) {
                                     Animal target = adultAnimals.get(level.random.nextInt(adultAnimals.size()));
-                                    if (!target.isInLove()) {
+                                    if (target.canFallInLove() && !target.isInLove()) {
                                         target.setInLove(null);
                                     }
                                 } else if (!babyAnimals.isEmpty()) {
@@ -297,7 +297,7 @@ public class SpreaderBlockEntity  extends KineticBlockEntity implements IAirCurr
                                     target.ageUp(Animal.getSpeedUpSecondsWhenFeeding(-target.getAge()), true);
                                 } else if (!adultAnimals.isEmpty()) {
                                     Animal target = adultAnimals.get(level.random.nextInt(adultAnimals.size()));
-                                    if (!target.isInLove()) {
+                                    if (target.canFallInLove() && !target.isInLove()) {
                                         target.setInLove(null);
                                     }
                                 }
