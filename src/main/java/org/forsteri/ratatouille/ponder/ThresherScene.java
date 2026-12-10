@@ -28,15 +28,15 @@ public class ThresherScene {
         scene.idle(5);
         BlockPos thresherPos = util.grid().at(2, 2, 2);
         scene.world().showSection(util.select().fromTo(thresherPos, thresherPos), Direction.DOWN);
-        scene.overlay().showText(50)
-                .text("Threshers are versatile machines used for processing various crops")
+        scene.overlay().showText(60)
+                .text("Threshers are versatile machines used for processing various grains")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(thresherPos));
-        scene.idle(60);
+        scene.idle(70);
 
-        scene.overlay().showText(50)
-                .text("Processed grain conveniently slides out from the side through the output slot")
+        scene.overlay().showText(54)
+                .text("Processed grain conveniently slides out from the side")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(thresherPos));
@@ -53,9 +53,9 @@ public class ThresherScene {
         scene.world().showSection(util.select().fromTo(0, 1, 2, 4, 1,2), Direction.WEST);
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(funnelPos, funnelPos), Direction.WEST);
-        scene.idle(5);
-        scene.overlay().showText(50)
-                .text("The thresher operates effectively with mechanical belt")
+        scene.idle(25);
+        scene.overlay().showText(60)
+                .text("The Thresher operates effectively with a mechanical belt")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(thresherPos));
@@ -77,6 +77,6 @@ public class ThresherScene {
             be.inputInv.setStackInSlot(0, ItemStack.EMPTY);
         });
         scene.world().createItemOnBeltLike(util.grid().at(1, 1, 2), Direction.EAST, new ItemStack(CRItems.WHEAT_KERNELS.get()));
-        scene.idle(10);
+        scene.idle(23);
     }
 }

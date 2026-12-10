@@ -24,7 +24,7 @@ public class OvenScene {
 
     public static void oven(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("oven", "Efficient Food Baking with the Oven");
+        scene.title("oven", "Efficient Baking with the Oven");
         scene.configureBasePlate(0, 0, 7);
         scene.setSceneOffsetY(-1);
         scene.scaleSceneView(.9f);
@@ -46,9 +46,9 @@ public class OvenScene {
         scene.idle(5);
         scene.world().showSection(smallOven, Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(50)
+        scene.overlay().showText(47)
                 .attachKeyFrame()
-                .text("The oven heated by blaze burner")
+                .text("The Oven requires sufficient Heat to run")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 1, 3)))
                 .placeNearTarget();
         scene.idle(60);
@@ -59,18 +59,18 @@ public class OvenScene {
 
         AABB ovenFanBounds = AllShapes.CASING_13PX.get(Direction.WEST)
                 .bounds();
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 3), 60);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 4), 60);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 3), 64);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 4), 64);
 
-        scene.overlay().showText(50)
+        scene.overlay().showText(54)
                 .attachKeyFrame()
-                .text("Oven fans ensure sufficient air within the oven")
+                .text("Oven Fans ensure sufficient Airflow within the Oven")
                 .pointAt(util.vector().centerOf(util.grid().at(5, 2, 3)))
                 .placeNearTarget();
-        scene.idle(60);
-        scene.overlay().showText(50)
+        scene.idle(64);
+        scene.overlay().showText(47)
                 .attachKeyFrame()
-                .text("With sufficient heat, air, and stocked inventory...")
+                .text("With sufficient Heat, Airflow, and Oven space...")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 2, 3)))
                 .placeNearTarget();
         scene.idle(60);
@@ -81,7 +81,7 @@ public class OvenScene {
         scene.world().showSection(util.select().fromTo(4, 1, 0, 4, 2, 2), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(0, 1, 4, 2, 2, 4), Direction.DOWN);
-        scene.overlay().showText(70)
+        scene.overlay().showText(54)
                 .attachKeyFrame()
                 .text("...It can efficiently bake all types of food!")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 2, 3)))
@@ -119,9 +119,9 @@ public class OvenScene {
         scene.world().moveSection(bigFanLink, util.vector().of(0, 0, -2), 10);
         scene.world().moveSection(bigOvenLink, util.vector().of(0, 0, -2), 10);
 
-        scene.overlay().showText(40)
+        scene.overlay().showText(67)
                 .attachKeyFrame()
-                .text("Higher efficiency demands more space, heat, and airflow")
+                .text("Higher Oven levels require more Size, Heat, and Airflow")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 3, 3)))
                 .placeNearTarget();
         for (int i = 0; i < 4; i++) {
@@ -144,11 +144,12 @@ public class OvenScene {
             scene.world().flapFunnel(inputPos.above(), false);
             scene.world().createItemOnBelt(util.grid().at(4, 1, 1), Direction.NORTH, itemStack.copy());
         }
-        scene.overlay().showText(40)
+        scene.idle(29);
+        scene.overlay().showText(54)
                 .attachKeyFrame()
-                .text("Use goggles to monitor the current oven level")
+                .text("Use Goggles to monitor the current Oven level")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 3, 3)))
                 .placeNearTarget();
-        scene.idle(50);
+        scene.idle(64);
     }
 }

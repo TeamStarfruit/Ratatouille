@@ -34,7 +34,7 @@ public class SqueezeBasinScene {
 
     public static void squeezeBasin(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("squeeze_basin", "Process Items Efficiently Using the Squeeze Basin");
+        scene.title("squeeze_basin", "Squeezing and Filling items with the Squeeze Basin");
         scene.configureBasePlate(0, 0, 5);
         scene.world().showSection(util.select().fromTo(0, 0, 0, 4, 0, 4), Direction.UP);
 
@@ -44,8 +44,8 @@ public class SqueezeBasinScene {
         scene.idle(5);
         scene.world().showSection(util.select().position(squeezeBasinPos), Direction.DOWN);
 
-        scene.overlay().showText(50)
-                .text("Squeeze basins handle squeezing and filling tasks")
+        scene.overlay().showText(47)
+                .text("Squeeze Basins handle squeezing and filling tasks")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(squeezeBasinPos));
@@ -67,8 +67,8 @@ public class SqueezeBasinScene {
         scene.idle(5);
         scene.world().showSection(util.select().position(outputDepotPos), Direction.EAST);
         scene.idle(5);
-        scene.overlay().showText(50)
-                .text("Output products typically emerge from the side with a port")
+        scene.overlay().showText(80)
+                .text("Products will output below and to the side via the output port")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(outputDepotPos));
@@ -99,8 +99,8 @@ public class SqueezeBasinScene {
         scene.world().showSection(util.select().fromTo(5, 0, 2, 5, 2, 2), Direction.WEST);
         scene.world().showSection(util.select().position(pumpPos), Direction.WEST);
         scene.idle(5);
-        scene.overlay().showText(50)
-                .text("Squeeze basin also accept fluid")
+        scene.overlay().showText(47)
+                .text("The Squeeze Basin can also accept fluid")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().centerOf(pumpPos));
@@ -118,8 +118,8 @@ public class SqueezeBasinScene {
             be.getBehaviour(DepotBehaviour.TYPE).setHeldItem(new TransportedItemStack(CRItems.RAW_SAUSAGE.asStack()));
         });
         scene.idle(40);
-        scene.overlay().showText(40)
-                .text("For specific recipes, consider filling the output port with items")
+        scene.overlay().showText(80)
+                .text("For some recipes, an item can be placed onto the output port")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().blockSurface(squeezeBasinPos, Direction.WEST));
@@ -144,7 +144,7 @@ public class SqueezeBasinScene {
         scene.world().showSection(util.select().fromTo(1, 2, 3, 1, 2, 4), Direction.NORTH);
         scene.world().showSection(util.select().fromTo(1, 0, 5, 1, 2, 5), Direction.NORTH);
         scene.idle(5);
-        scene.overlay().showText(40)
+        scene.overlay().showText(27)
                 .text("Deployers can improve efficiency")
                 .placeNearTarget()
                 .attachKeyFrame()

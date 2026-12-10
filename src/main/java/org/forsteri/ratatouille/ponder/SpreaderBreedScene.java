@@ -48,7 +48,7 @@ public class SpreaderBreedScene {
 
     public static void spreader_breed(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("spreader_breed", "Spreader makes animals fall in love");
+        scene.title("spreader_breed", "Breeding animals with the Spreader");
         scene.configureBasePlate(0, 0, 5);
 
         scene.world().showSection(util.select().layer(0), Direction.UP);
@@ -65,8 +65,8 @@ public class SpreaderBreedScene {
         scene.world().modifyKineticSpeed(util.select().everywhere(), f -> 128f);
         scene.idle(10);
 
-        scene.overlay().showText(70)
-                .text("When supplied with the right item,\nnearby animals enter love mode.")
+        scene.overlay().showText(80)
+                .text("When supplied with the right item,\nnearby animals will enter love mode")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(spreaderPos));
@@ -81,7 +81,7 @@ public class SpreaderBreedScene {
         scene.world().modifyBlockEntity(depotPos, DepotBlockEntity.class,
                 be -> be.getBehaviour(DepotBehaviour.TYPE)
                         .setHeldItem(new TransportedItemStack(new ItemStack(CRItems.MATURE_MATTER.get()))));
-        scene.overlay().showText(50)
+        scene.overlay().showText(27)
                 .text("Consumes one mature matter")
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(depotPos));
@@ -97,7 +97,7 @@ public class SpreaderBreedScene {
         Vec3 mid = p1.add(p2).scale(0.5).add(0.0, -0.5, 0.0);
         ElementLink<EntityElement> baby = spawnPig(scene, mid, true, 90);
         scene.overlay().showText(60)
-                .text("After a short while, a baby pig appears.")
+                .text("After a short while, a baby animal will appear")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(mid);

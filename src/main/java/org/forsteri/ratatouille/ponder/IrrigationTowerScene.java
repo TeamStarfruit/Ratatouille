@@ -23,7 +23,7 @@ public class IrrigationTowerScene {
 
 
     public static void irrigationTower(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("irrigation_tower", "Use irrigation tower to improve your farmLand");
+        scene.title("irrigation_tower", "Improving farmland with the Irrigation Tower");
         scene.configureBasePlate(0, 0, 5);
         scene.world().showSection(util.select().layer(0), Direction.UP);
 
@@ -31,15 +31,15 @@ public class IrrigationTowerScene {
         BlockPos towerPos = util.grid().at(2, 1, 2);
         scene.world().showSection(util.select().fromTo(towerPos, towerPos), Direction.DOWN);
 
-        scene.overlay().showText(50)
-                .text("Irrigation towers maintain optimal moisture levels for farmland within their range")
+        scene.overlay().showText(74)
+                .text("Irrigation Towers maintain optimal moisture levels for farmland within their range")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(towerPos));
-        scene.idle(60);
+        scene.idle(84);
 
-        scene.overlay().showText(50)
-                .text("The tank need to be filled with water")
+        scene.overlay().showText(47)
+                .text("The tank can be filled with Water...")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(towerPos));
@@ -60,8 +60,8 @@ public class IrrigationTowerScene {
         scene.world().setBlock(towerPos.below().east(), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7), false);
         scene.idle(50);
 
-        scene.overlay().showText(40)
-                .text("or filled with compost tea")
+        scene.overlay().showText(27)
+                .text("...or with Compost Tea")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(towerPos));
@@ -76,8 +76,8 @@ public class IrrigationTowerScene {
         });
         scene.idle(30);
 
-        scene.overlay().showText(50)
-                .text("This will slowly convert the surrounding farmland into rich soil farmland")
+        scene.overlay().showText(74)
+                .text("Tea will slowly convert the surrounding farmland into Rich Soil Farmland")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(towerPos));

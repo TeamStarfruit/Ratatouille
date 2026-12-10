@@ -43,7 +43,7 @@ public class SpreaderScene {
     }
     public static void spreader(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("spreader", "Accelerate Crop Growth with the Spreader");
+        scene.title("spreader", "Accelerating crop growth with the Spreader");
         scene.configureBasePlate(0, 0, 5);
         scene.world().showSection(util.select().layer(0), Direction.UP);
         scene.world().showSection(util.select().fromTo(0, 1, 1, 1, 1, 3), Direction.UP);
@@ -57,16 +57,16 @@ public class SpreaderScene {
         scene.world().setBlock(nozzlePos, Blocks.AIR.defaultBlockState(),false);
         scene.world().showSection(util.select().fromTo(5, 1, 1, 3, 1, 2), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("The spreader rapidly ripens crops within its designated range")
+        scene.overlay().showText(54)
+                .text("The Spreader rapidly grows crops within its range")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(spreaderPos));
         scene.idle(70);
 
         scene.world().modifyBlockEntity(depotPos, DepotBlockEntity.class, (be) -> {be.getBehaviour(DepotBehaviour.TYPE).setHeldItem(new TransportedItemStack(new ItemStack(CRItems.RIPEN_MATTER.get(), 64)));});
-        scene.overlay().showText(60)
-                .text("Each grown action consumes one ripen matter")
+        scene.overlay().showText(47)
+                .text("Each growth action consumes one Ripen Matter")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(spreaderPos));
@@ -80,8 +80,8 @@ public class SpreaderScene {
         scene.world().setBlock(nozzlePos, AllBlocks.NOZZLE.getDefaultState().setValue(DirectionalBlock.FACING, Direction.WEST),false);
         scene.world().showSection(util.select().fromTo(nozzlePos, nozzlePos), Direction.DOWN);
         scene.world().modifyKineticSpeed(util.select().everywhere(), f -> 256f);
-        scene.overlay().showText(60)
-                .text("By adjusting speed and attach nozzle, you can significantly expand the ripening area")
+        scene.overlay().showText(94)
+                .text("By adjusting the speed and attaching a nozzle, you can expand the effective area")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(spreaderPos));
