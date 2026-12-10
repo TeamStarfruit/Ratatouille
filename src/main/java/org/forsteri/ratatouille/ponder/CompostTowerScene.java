@@ -62,32 +62,32 @@ public class CompostTowerScene {
         scene.idle(5);
         scene.world().showSection(layer1, Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(54)
+        scene.overlay().showText(64)
                 .attachKeyFrame()
                 .text("The Compost Tower requires sufficient Heat to run")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 1, 3)))
                 .placeNearTarget();
-        scene.idle(64);
+        scene.idle(74);
 
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, layer1, layerBox(origin, 0), 70);
-        scene.overlay().showText(60)
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, layer1, layerBox(origin, 0), 82);
+        scene.overlay().showText(72)
                 .attachKeyFrame()
                 .text("Compost Tower Size grows with its width and height")
                 .pointAt(util.vector().centerOf(origin))
                 .placeNearTarget();
-        scene.idle(70);
+        scene.idle(82);
 
         scene.idle(5);
-        scene.overlay().showText(54)
+        scene.overlay().showText(64)
                 .attachKeyFrame()
                 .text("With sufficient Heat, Size, and a stocked inventory...")
                 .pointAt(util.vector().centerOf(origin))
                 .placeNearTarget();
-        scene.idle(70);
+        scene.idle(74);
 
         scene.world().showSection(inputSource, Direction.DOWN);
         scene.world().showSection(util.select().fromTo(4, 1, 0, 4, 2, 2), Direction.DOWN);
-        scene.overlay().showText(40)
+        scene.overlay().showText(48)
                 .attachKeyFrame()
                 .text("...It can efficiently compost organic waste!")
                 .pointAt(util.vector().centerOf(origin))
@@ -103,45 +103,45 @@ public class CompostTowerScene {
         scene.idle(58);
 
         fillTower(scene, origin, 1);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "residue", layerBox(origin, 0), 160);
-        scene.overlay().showText(60)
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "residue", layerBox(origin, 0), 164);
+        scene.overlay().showText(72)
                 .attachKeyFrame()
                 .text("Each layer outputs one fixed fluid, ordered by density")
                 .pointAt(util.vector().centerOf(origin))
                 .placeNearTarget();
-        scene.idle(80);
-        scene.overlay().showText(60)
+        scene.idle(82);
+        scene.overlay().showText(72)
                 .text("The densest liquid, Compost Residue, outputs from the bottom")
                 .pointAt(util.vector().centerOf(origin))
                 .placeNearTarget();
-        scene.idle(90);
+        scene.idle(82);
 
         scene.world().showSection(layer2, Direction.UP);
         fillTower(scene, origin, 2);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "tea", layerBox(origin, 1), 70);
-        scene.overlay().showText(60)
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "tea", layerBox(origin, 1), 74);
+        scene.overlay().showText(64)
                 .attachKeyFrame()
                 .text("At two blocks tall, Compost Tea outputs above it")
                 .pointAt(util.vector().centerOf(origin.above()))
                 .placeNearTarget();
-        scene.idle(100);
+        scene.idle(74);
 
         scene.world().showSection(layer3, Direction.UP);
         fillTower(scene, origin, 3);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "gas", layerBox(origin, 2), 104);
-        scene.overlay().showText(94)
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "gas", layerBox(origin, 2), 122);
+        scene.overlay().showText(112)
                 .attachKeyFrame()
                 .text("Biogas is lighter than air, so a taller tower outputs it from the top")
                 .pointAt(util.vector().centerOf(origin.above(2)))
                 .placeNearTarget();
-        scene.idle(104);
+        scene.idle(122);
 
-        scene.overlay().showText(100)
+        scene.overlay().showText(120)
                 .attachKeyFrame()
                 .text("Use Goggles to monitor the current Compost Tower level and which fluid this height outputs")
                 .pointAt(util.vector().centerOf(origin.above()))
                 .placeNearTarget();
-        scene.idle(110);
+        scene.idle(130);
     }
 
     private static AABB layerBox(BlockPos origin, int layer) {

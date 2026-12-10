@@ -46,12 +46,12 @@ public class OvenScene {
         scene.idle(5);
         scene.world().showSection(smallOven, Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(47)
+        scene.overlay().showText(56)
                 .attachKeyFrame()
                 .text("The Oven requires sufficient Heat to run")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 1, 3)))
                 .placeNearTarget();
-        scene.idle(60);
+        scene.idle(56);
         scene.world().showSection(inputSource, Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(smallFan, Direction.WEST);
@@ -59,21 +59,21 @@ public class OvenScene {
 
         AABB ovenFanBounds = AllShapes.CASING_13PX.get(Direction.WEST)
                 .bounds();
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 3), 64);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 4), 64);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 3), 74);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, new Object(), ovenFanBounds.move(5, 2, 4), 74);
 
-        scene.overlay().showText(54)
+        scene.overlay().showText(64)
                 .attachKeyFrame()
                 .text("Oven Fans ensure sufficient Airflow within the Oven")
                 .pointAt(util.vector().centerOf(util.grid().at(5, 2, 3)))
                 .placeNearTarget();
-        scene.idle(64);
-        scene.overlay().showText(47)
+        scene.idle(74);
+        scene.overlay().showText(56)
                 .attachKeyFrame()
                 .text("With sufficient Heat, Airflow, and Oven space...")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 2, 3)))
                 .placeNearTarget();
-        scene.idle(60);
+        scene.idle(61);
         scene.world().modifyBlockEntity(util.grid().at(4, 2, 0), CreativeCrateBlockEntity.class, (be) -> {
             be.getBehaviour(FilteringBehaviour.TYPE).setFilter(new ItemStack(Items.PORKCHOP));
         });
@@ -81,7 +81,7 @@ public class OvenScene {
         scene.world().showSection(util.select().fromTo(4, 1, 0, 4, 2, 2), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(0, 1, 4, 2, 2, 4), Direction.DOWN);
-        scene.overlay().showText(54)
+        scene.overlay().showText(64)
                 .attachKeyFrame()
                 .text("...It can efficiently bake all types of food!")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 2, 3)))
@@ -106,7 +106,7 @@ public class OvenScene {
             scene.world().flapFunnel(inputPos.above(), false);
             scene.world().createItemOnBelt(util.grid().at(4, 1, 1), Direction.NORTH, itemStack.copy());
         }
-        scene.idle(58);
+        scene.idle(42);
 
         scene.world().hideSection(smallFan, Direction.EAST);
         scene.idle(5);
@@ -119,7 +119,7 @@ public class OvenScene {
         scene.world().moveSection(bigFanLink, util.vector().of(0, 0, -2), 10);
         scene.world().moveSection(bigOvenLink, util.vector().of(0, 0, -2), 10);
 
-        scene.overlay().showText(67)
+        scene.overlay().showText(80)
                 .attachKeyFrame()
                 .text("Higher Oven levels require more Size, Heat, and Airflow")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 3, 3)))
@@ -144,12 +144,12 @@ public class OvenScene {
             scene.world().flapFunnel(inputPos.above(), false);
             scene.world().createItemOnBelt(util.grid().at(4, 1, 1), Direction.NORTH, itemStack.copy());
         }
-        scene.idle(29);
-        scene.overlay().showText(54)
+        scene.idle(42);
+        scene.overlay().showText(64)
                 .attachKeyFrame()
                 .text("Use Goggles to monitor the current Oven level")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 3, 3)))
                 .placeNearTarget();
-        scene.idle(64);
+        scene.idle(74);
     }
 }

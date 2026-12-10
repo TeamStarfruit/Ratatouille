@@ -134,5 +134,15 @@
   "ratatouille.ponder.irrigation_tower.text_1": "灌溉塔会在范围内保持耕地的最佳湿度",
   "ratatouille.ponder.irrigation_tower.text_2": "记得先往水箱里注水",
   "ratatouille.ponder.irrigation_tower.text_3": "也可以注入堆肥茶",
-  "ratatouille.ponder.irrigation_tower.text_4": "这会逐步把周围耕地转化为“肥沃耕地”"
+  "ratatouille.ponder.irrigation_tower.text_4": "这会逐步把周围耕地转化为“肥沃耕地”",
+  "ratatouille.ponder.compost_tower.header": "使用堆肥塔高效堆肥",
+  "ratatouille.ponder.compost_tower.text_1": "堆肥塔需要足够的热量才能运行",
+  "ratatouille.ponder.compost_tower.text_2": "堆肥塔的尺寸随宽度和高度增加",
+  "ratatouille.ponder.compost_tower.text_3": "当有充足的热量、尺寸和库存……",
+  "ratatouille.ponder.compost_tower.text_4": "……便可高效堆肥有机废料！",
+  "ratatouille.ponder.compost_tower.text_5": "每一层输出一种固定流体，顺序由密度决定",
+  "ratatouille.ponder.compost_tower.text_6": "密度最高的堆肥渣液从底层输出",
+  "ratatouille.ponder.compost_tower.text_7": "两格高时，堆肥茶从上一层输出",
+  "ratatouille.ponder.compost_tower.text_8": "沼气比空气轻，所以更高的塔会从顶层输出沼气",
+  "ratatouille.ponder.compost_tower.text_9": "可用工程师护目镜查看当前堆肥塔等级，以及这一层会输出的流体"
 }

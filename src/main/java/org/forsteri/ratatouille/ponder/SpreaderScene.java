@@ -57,20 +57,20 @@ public class SpreaderScene {
         scene.world().setBlock(nozzlePos, Blocks.AIR.defaultBlockState(),false);
         scene.world().showSection(util.select().fromTo(5, 1, 1, 3, 1, 2), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(54)
+        scene.overlay().showText(64)
                 .text("The Spreader rapidly grows crops within its range")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(spreaderPos));
-        scene.idle(70);
+        scene.idle(74);
 
         scene.world().modifyBlockEntity(depotPos, DepotBlockEntity.class, (be) -> {be.getBehaviour(DepotBehaviour.TYPE).setHeldItem(new TransportedItemStack(new ItemStack(CRItems.RIPEN_MATTER.get(), 64)));});
-        scene.overlay().showText(47)
+        scene.overlay().showText(56)
                 .text("Each growth action consumes one Ripen Matter")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(spreaderPos));
-        scene.idle(70);
+        scene.idle(26);
         scene.world().createItemOnBeltLike(depotPos, Direction.UP, ItemStack.EMPTY);
         scene.world().modifyBlockEntity(depotPos, DepotBlockEntity.class, (be) -> {be.getBehaviour(DepotBehaviour.TYPE).setHeldItem(new TransportedItemStack(ItemStack.EMPTY));});
         scene.world().setBlock(corpPos, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 5), false);
@@ -80,12 +80,12 @@ public class SpreaderScene {
         scene.world().setBlock(nozzlePos, AllBlocks.NOZZLE.getDefaultState().setValue(DirectionalBlock.FACING, Direction.WEST),false);
         scene.world().showSection(util.select().fromTo(nozzlePos, nozzlePos), Direction.DOWN);
         scene.world().modifyKineticSpeed(util.select().everywhere(), f -> 256f);
-        scene.overlay().showText(94)
+        scene.overlay().showText(112)
                 .text("By adjusting the speed and attaching a nozzle, you can expand the effective area")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(spreaderPos));
-        scene.idle(70);
+        scene.idle(82);
         scene.world().setBlock(util.grid().at(1, 1, 1), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 3), false);
         addGrowthParticles(scene, util.grid().at(1, 1, 1));
         scene.world().setBlock(util.grid().at(0, 1, 2), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 2), false);

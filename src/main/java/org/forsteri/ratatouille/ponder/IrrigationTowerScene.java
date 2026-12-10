@@ -31,14 +31,14 @@ public class IrrigationTowerScene {
         BlockPos towerPos = util.grid().at(2, 1, 2);
         scene.world().showSection(util.select().fromTo(towerPos, towerPos), Direction.DOWN);
 
-        scene.overlay().showText(74)
+        scene.overlay().showText(88)
                 .text("Irrigation Towers maintain optimal moisture levels for farmland within their range")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(towerPos));
-        scene.idle(84);
+        scene.idle(98);
 
-        scene.overlay().showText(47)
+        scene.overlay().showText(56)
                 .text("The tank can be filled with Water...")
                 .placeNearTarget()
                 .attachKeyFrame()
@@ -60,7 +60,7 @@ public class IrrigationTowerScene {
         scene.world().setBlock(towerPos.below().east(), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7), false);
         scene.idle(50);
 
-        scene.overlay().showText(27)
+        scene.overlay().showText(32)
                 .text("...or with Compost Tea")
                 .placeNearTarget()
                 .attachKeyFrame()
@@ -76,12 +76,12 @@ public class IrrigationTowerScene {
         });
         scene.idle(30);
 
-        scene.overlay().showText(74)
+        scene.overlay().showText(88)
                 .text("Tea will slowly convert the surrounding farmland into Rich Soil Farmland")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(towerPos));
-        scene.idle(60);
+        scene.idle(63);
 
         scene.world().setBlock(towerPos.below().north(), ModBlocks.RICH_SOIL_FARMLAND.get().defaultBlockState().setValue(RichSoilFarmlandBlock.MOISTURE, 7), false);
         scene.idle(10);

@@ -1,7 +1,7 @@
 {
   "itemGroup.ratatouille.base": "Create:Ratatouille",
   "ratatouille.oven.status": "Oven Status : ",
-  "ratatouille.oven.idle": "idle ",
+  "ratatouille.oven.idle": "Idle ",
   "ratatouille.oven.lvl": "Lvl ",
   "ratatouille.oven.size": "Size",
   "ratatouille.oven.fan": "Air",
@@ -10,7 +10,7 @@
   "ratatouille.oven.fan_dots": "......",
   "ratatouille.oven.heat_dots": "......",
   "ratatouille.compost_tower.status": "Composting Status : ",
-  "ratatouille.compost_tower.idle": "idle ",
+  "ratatouille.compost_tower.idle": "Idle ",
   "ratatouille.compost_tower.lvl": "Lvl ",
   "ratatouille.compost_tower.size": "Size",
   "ratatouille.compost_tower.heat": "Heat",

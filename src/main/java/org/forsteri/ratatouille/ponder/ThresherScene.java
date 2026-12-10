@@ -28,14 +28,14 @@ public class ThresherScene {
         scene.idle(5);
         BlockPos thresherPos = util.grid().at(2, 2, 2);
         scene.world().showSection(util.select().fromTo(thresherPos, thresherPos), Direction.DOWN);
-        scene.overlay().showText(60)
+        scene.overlay().showText(72)
                 .text("Threshers are versatile machines used for processing various grains")
                 .placeNearTarget()
                 .attachKeyFrame()
                 .pointAt(util.vector().topOf(thresherPos));
-        scene.idle(70);
+        scene.idle(82);
 
-        scene.overlay().showText(54)
+        scene.overlay().showText(64)
                 .text("Processed grain conveniently slides out from the side")
                 .placeNearTarget()
                 .attachKeyFrame()
@@ -54,7 +54,7 @@ public class ThresherScene {
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(funnelPos, funnelPos), Direction.WEST);
         scene.idle(25);
-        scene.overlay().showText(60)
+        scene.overlay().showText(72)
                 .text("The Thresher operates effectively with a mechanical belt")
                 .placeNearTarget()
                 .attachKeyFrame()
@@ -77,6 +77,6 @@ public class ThresherScene {
             be.inputInv.setStackInSlot(0, ItemStack.EMPTY);
         });
         scene.world().createItemOnBeltLike(util.grid().at(1, 1, 2), Direction.EAST, new ItemStack(CRItems.WHEAT_KERNELS.get()));
-        scene.idle(23);
+        scene.idle(35);
     }
 }
