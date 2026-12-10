@@ -5,11 +5,8 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.utility.CreateLang;
-import com.sun.jdi.connect.spi.TransportService;
 import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,12 +18,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.CombinedInvWrapper;
 import net.minecraftforge.items.wrapper.RecipeWrapper;
@@ -102,9 +98,7 @@ public class CompostTowerBlockEntity extends SmartBlockEntity implements IHaveGo
 
         @Override
         public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
-            var outputHeight = CompostTowerBlockEntity.this.getOutputHeight();
-            var towerHeight = CompostTowerBlockEntity.this.getTowerHeight();
-            var availFluid = getFluidAtBlockHeight(outputHeight, towerHeight);
+            var availFluid = CompostTowerBlockEntity.this.resolveOutputFluid();
 
             if (!resource.getFluid().isSame(availFluid)) return FluidStack.EMPTY;
             return super.drain(resource, action);
@@ -112,25 +106,32 @@ public class CompostTowerBlockEntity extends SmartBlockEntity implements IHaveGo
 
         @Override
         public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
-            var outputHeight = CompostTowerBlockEntity.this.getOutputHeight();
-            var towerHeight = CompostTowerBlockEntity.this.getTowerHeight();
-            var availFluid = getFluidAtBlockHeight(outputHeight, towerHeight);
+            var availFluid = CompostTowerBlockEntity.this.resolveOutputFluid();
 
             return super.drain(new FluidStack(availFluid, maxDrain), action);
         }
     }
 
-    private int getTowerHeight() {
-        var be = getControllerBE();
-        if (be == null) return 1;
-        return be.height;
-    }
-
+    // hardcore output
+    // private int getTowerHeight() {
+    //     var be = getControllerBE();
+    //     if (be == null) return 1;
+    //     return be.height;
+    // }
 
     private int getOutputHeight() {
         var be = getControllerBE();
         if (be == null) return 0;
         return getBlockPos().getY() - be.getBlockPos().getY();
+    }
+
+    private net.minecraft.world.level.material.Fluid resolveOutputFluid() {
+        CompostTowerBlockEntity controllerBE = getControllerBE();
+        if (controllerBE == null)
+            return Fluids.EMPTY;
+        // hardcore output
+        // return controllerBE.tankInventory.getFluidAtBlockHeight(getOutputHeight(), getTowerHeight());
+        return controllerBE.compostData.getLayerFluid(getOutputHeight());
     }
 
     public CompostTowerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -303,6 +304,7 @@ public class CompostTowerBlockEntity extends SmartBlockEntity implements IHaveGo
                 }
             }
         }
+        compostData.restoreLayersAfterStructureUpdate(tankInventory, height);
 
         notifyUpdate();
     }
@@ -356,9 +358,7 @@ public class CompostTowerBlockEntity extends SmartBlockEntity implements IHaveGo
         Lang.translate("gui.goggles.current_layer_fluid_output")
                 .forGoggles(tooltip);
 
-        var outputHeight = getOutputHeight();
-        var towerHeight = getTowerHeight();
-        var availFluid = controllerBE.tankInventory.getFluidAtBlockHeight(outputHeight, towerHeight);
+        var availFluid = resolveOutputFluid();
 
         FluidStack fluidStack = new FluidStack(availFluid, 1);
         CreateLang.fluidName(fluidStack)

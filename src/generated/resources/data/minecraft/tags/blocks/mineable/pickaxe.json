@@ -8,9 +8,6 @@
     "ratatouille:irrigation_tower",
     "ratatouille:spreader",
     "ratatouille:frozen_block",
-    "ratatouille:compost_tower",
-    "ratatouille:aerator",
-    "ratatouille:fishpond_wall",
-    "ratatouille:fishing_net"
+    "ratatouille:compost_tower"
   ]
 }

@@ -8,17 +8,28 @@ import com.simibubi.create.foundation.recipe.trie.RecipeTrieFinder;
 import joptsimple.internal.Strings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.fluids.FluidStack;
 import org.forsteri.ratatouille.util.Lang;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -28,6 +39,10 @@ public class CompostData {
     public int updateRequired;
     public int timer;
     public CompostingRecipe lastRecipe;
+    private ResourceLocation lastLayerRecipeId;
+    private final List<Fluid> lastLayerProducts = new ArrayList<>();
+    private Fluid[] layerOutputs = new Fluid[0];
+    private int lastTowerHeight;
     private static final Object compostingRecipesKey = new Object();
 
     public void clear() {
@@ -35,6 +50,17 @@ public class CompostData {
         tempLevel = 0;
         timer = 0;
         lastRecipe = null;
+        lastLayerRecipeId = null;
+        lastLayerProducts.clear();
+        layerOutputs = new Fluid[0];
+        lastTowerHeight = 0;
+    }
+
+    public Fluid getLayerFluid(int height) {
+        if (height < 0 || height >= layerOutputs.length)
+            return Fluids.EMPTY;
+        Fluid fluid = layerOutputs[height];
+        return fluid == null ? Fluids.EMPTY : fluid;
     }
 
     public boolean updateCompostTower(CompostTowerBlockEntity controller) {
@@ -90,21 +116,40 @@ public class CompostData {
         assert tower.getLevel() != null;
 
         int sizeLevelBefore = sizeLevel;
+        int heightBefore = lastTowerHeight;
 
         sizeLevel = tower.getWidth() * tower.getHeight() * tower.getWidth() / 4;
         sizeLevel = Mth.clamp(sizeLevel, 0, 8);
-        return sizeLevelBefore != sizeLevel;
+        lastTowerHeight = tower.getHeight();
+
+        if (lastTowerHeight != heightBefore)
+            rebuildLayersFromCurrentRecipe(tower.getHeight());
+
+        return sizeLevelBefore != sizeLevel || lastTowerHeight != heightBefore;
     }
 
 
     public void read(CompoundTag compound, boolean ignoredClientPacket) {
         sizeLevel = compound.getInt("sizeCount");
         tempLevel = compound.getInt("tempCount");
+        lastTowerHeight = compound.getInt("layerTowerHeight");
+        lastLayerRecipeId = compound.contains("lastLayerRecipeId")
+                ? new ResourceLocation(compound.getString("lastLayerRecipeId"))
+                : null;
+        lastLayerProducts.clear();
+        lastLayerProducts.addAll(readFluidList(compound.getList("lastLayerProducts", Tag.TAG_STRING)));
+        List<Fluid> layers = readFluidList(compound.getList("layerOutputs", Tag.TAG_STRING));
+        layerOutputs = layers.toArray(new Fluid[0]);
     }
 
     public void write(CompoundTag compound, boolean ignoredClientPacket) {
         compound.putInt("sizeCount", sizeLevel);
         compound.putInt("tempCount", tempLevel);
+        compound.putInt("layerTowerHeight", lastTowerHeight);
+        if (lastLayerRecipeId != null)
+            compound.putString("lastLayerRecipeId", lastLayerRecipeId.toString());
+        compound.put("lastLayerProducts", writeFluidList(lastLayerProducts));
+        compound.put("layerOutputs", writeFluidList(Arrays.asList(layerOutputs)));
     }
 
     public MutableComponent getSizeComponent(boolean forGoggles, boolean useBlocksAsBars, ChatFormatting... styles) {
@@ -185,6 +230,7 @@ public class CompostData {
     private void updateLastRecipe(CompostTowerBlockEntity controller) {
         if (CompostingRecipe.match(controller, lastRecipe)) {
             timer = lastRecipe.getProcessingDuration();
+            onLastRecipeChanged(controller);
             controller.notifyUpdate();
             return;
         }
@@ -210,12 +256,114 @@ public class CompostData {
         if (!list.isEmpty()) {
             lastRecipe = list.get(0);
             timer = lastRecipe.getProcessingDuration();
+            onLastRecipeChanged(controller);
             controller.notifyUpdate();
         } else {
             lastRecipe = null;
             timer = 100;
             controller.notifyUpdate();
         }
+    }
+
+    private void onLastRecipeChanged(CompostTowerBlockEntity controller) {
+        if (lastRecipe == null)
+            return;
+        if (lastRecipe.getId().equals(lastLayerRecipeId))
+            return;
+        lastLayerRecipeId = lastRecipe.getId();
+        lastLayerProducts.clear();
+        lastLayerProducts.addAll(extractRecipeFluids(lastRecipe));
+        rebuildLayerOutputs(controller.getHeight());
+    }
+
+    private void rebuildLayersFromCurrentRecipe(int height) {
+        if (lastRecipe != null) {
+            lastLayerRecipeId = lastRecipe.getId();
+            lastLayerProducts.clear();
+            lastLayerProducts.addAll(extractRecipeFluids(lastRecipe));
+        }
+        if (lastLayerProducts.isEmpty())
+            return;
+        rebuildLayerOutputs(height);
+    }
+
+    public void restoreLayersAfterStructureUpdate(CompostFluidTank tank, int height) {
+        lastTowerHeight = height;
+        if (lastLayerProducts.isEmpty()) {
+            for (FluidStack stack : tank.getFluidStacks()) {
+                if (stack.isEmpty() || stack.getAmount() <= 0)
+                    continue;
+                Fluid fluid = stack.getFluid();
+                if (fluid != Fluids.EMPTY && !lastLayerProducts.contains(fluid))
+                    lastLayerProducts.add(fluid);
+            }
+        }
+        if (!lastLayerProducts.isEmpty())
+            rebuildLayerOutputs(height);
+    }
+
+    private void rebuildLayerOutputs(int height) {
+        int layers = Math.max(height, 1);
+        layerOutputs = new Fluid[layers];
+
+        List<Fluid> liquids = lastLayerProducts.stream()
+                .filter(fluid -> fluid != null && fluid != Fluids.EMPTY && !fluid.getFluidType().isLighterThanAir())
+                .distinct()
+                .sorted(Comparator.comparingInt((Fluid fluid) -> fluid.getFluidType().getDensity()).reversed())
+                .toList();
+        List<Fluid> gases = lastLayerProducts.stream()
+                .filter(fluid -> fluid != null && fluid != Fluids.EMPTY && fluid.getFluidType().isLighterThanAir())
+                .distinct()
+                .sorted(Comparator.comparingInt((Fluid fluid) -> fluid.getFluidType().getDensity()))
+                .toList();
+
+        for (int i = 0; i < liquids.size() && i < layers; i++)
+            layerOutputs[i] = liquids.get(i);
+
+        for (int j = 0; j < gases.size(); j++) {
+            int index = layers - 1 - j;
+            if (index < 0)
+                break;
+            if (layerOutputs[index] == null)
+                layerOutputs[index] = gases.get(j);
+        }
+    }
+
+    private static List<Fluid> extractRecipeFluids(CompostingRecipe recipe) {
+        LinkedHashSet<Fluid> fluids = new LinkedHashSet<>();
+        for (FluidStack stack : recipe.getFluidResults()) {
+            if (stack == null || stack.isEmpty())
+                continue;
+            fluids.add(stack.getFluid());
+        }
+        return new ArrayList<>(fluids);
+    }
+
+    private static ListTag writeFluidList(List<Fluid> fluids) {
+        ListTag list = new ListTag();
+        for (Fluid fluid : fluids) {
+            if (fluid == null || fluid == Fluids.EMPTY)
+                list.add(StringTag.valueOf(""));
+            else {
+                ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
+                list.add(StringTag.valueOf(id.toString()));
+            }
+        }
+        return list;
+    }
+
+    private static List<Fluid> readFluidList(ListTag list) {
+        List<Fluid> fluids = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            String id = list.getString(i);
+            if (id.isEmpty()) {
+                fluids.add(null);
+                continue;
+            }
+            Fluid fluid = BuiltInRegistries.FLUID.get(new ResourceLocation(id));
+            fluids.add(fluid == Fluids.EMPTY ? null : fluid);
+        }
+        return fluids;
     }
 
     private boolean matchStaticFilters(Recipe<?> recipe) {

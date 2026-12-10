@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.forsteri.ratatouille.entry.CRBlockEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
 public class FishpondBlock extends Block implements IWrenchable, IBE<FishpondBlockEntity> {
@@ -63,6 +62,7 @@ public class FishpondBlock extends Block implements IWrenchable, IBE<FishpondBlo
 
     @Override
     public BlockEntityType<? extends FishpondBlockEntity> getBlockEntityType() {
-        return CRBlockEntityTypes.FISHPOND_WALL_ENTITY.get();
+        // return CRBlockEntityTypes.FISHPOND_WALL_ENTITY.get();
+        return null;
     }
 }

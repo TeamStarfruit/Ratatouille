@@ -7,6 +7,8 @@ public class CRServer extends ConfigBase {
 //    public final ConfigBase.ConfigInt tickrateSyncTimer;
 //    public final CRecipes recipes;
     public final CRKinetics kinetics;
+    // hardcore output
+    // public final ConfigBool compostTowerHardOutput = b(true, "compostTowerHardOutput", Comments.compostTowerHardOutput);
 //    public final CFluids fluids;
 //    public final CLogistics logistics;
 //    public final CSchematics schematics;
@@ -33,6 +35,8 @@ public class CRServer extends ConfigBase {
 //        static String recipes = "Packmakers' control panel for internal recipe compat";
 //        static String schematics = "Everything related to Schematic tools";
         static String kinetics = "Ratatouille's Kinetic components and their properties";
+        // hardcore output
+        // static String compostTowerHardOutput = "When enabled, compost tower fluid extraction follows tank fill layers. When disabled, each tower layer extracts a fixed fluid from the last composting recipe.";
 //        static String fluids = "Create's liquid manipulation tools";
 //        static String logistics = "Tweaks for logistical components";
 //        static String equipment = "Equipment and gadgets added by Create";

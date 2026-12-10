@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.forsteri.ratatouille.entry.CRBlockEntityTypes;
 import org.forsteri.ratatouille.entry.CRShapes;
 
 public class AeratorBlock extends KineticBlock implements IBE<AeratorBlockEntity>, ICogWheel {
@@ -44,6 +43,7 @@ public class AeratorBlock extends KineticBlock implements IBE<AeratorBlockEntity
 
     @Override
     public BlockEntityType<? extends AeratorBlockEntity> getBlockEntityType() {
-        return CRBlockEntityTypes.AERATOR_BLOCK_ENTITY.get();
+        // return CRBlockEntityTypes.AERATOR_BLOCK_ENTITY.get();
+        return null;
     }
 }

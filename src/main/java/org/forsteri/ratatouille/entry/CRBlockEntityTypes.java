@@ -2,9 +2,6 @@ package org.forsteri.ratatouille.entry;
 
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import org.forsteri.ratatouille.Ratatouille;
-import org.forsteri.ratatouille.content.aerator.AeratorBlockEntity;
-import org.forsteri.ratatouille.content.aerator.AeratorRenderer;
-import org.forsteri.ratatouille.content.aerator.AeratorVisual;
 import org.forsteri.ratatouille.content.compost_tower.CompostTowerBlockEntity;
 import org.forsteri.ratatouille.content.demolder.DemolderVisual;
 import org.forsteri.ratatouille.content.demolder.MechanicalDemolderBlockEntity;
@@ -26,7 +23,6 @@ import org.forsteri.ratatouille.content.squeeze_basin.SqueezeBasinRenderer;
 import org.forsteri.ratatouille.content.thresher.ThresherBlockEntity;
 import org.forsteri.ratatouille.content.thresher.ThresherVisual;
 import org.forsteri.ratatouille.content.thresher.ThresherRenderer;
-import org.forsteri.ratatouille.content.fishpond.FishpondBlockEntity;
 import org.forsteri.ratatouille.content.compost_tower.CompostTowerRenderer;
 
 public class CRBlockEntityTypes {
@@ -87,17 +83,17 @@ public class CRBlockEntityTypes {
             .renderer(() -> CompostTowerRenderer::new)
             .register();
 
-    public static final BlockEntityEntry<AeratorBlockEntity> AERATOR_BLOCK_ENTITY = Ratatouille.REGISTRATE
-            .blockEntity("aerator", AeratorBlockEntity::new)
-            .visual(() -> AeratorVisual::new)
-            .validBlock(CRBlocks.AERATOR_BLOCK)
-            .renderer(() -> AeratorRenderer::new)
-            .register();
+    // public static final BlockEntityEntry<AeratorBlockEntity> AERATOR_BLOCK_ENTITY = Ratatouille.REGISTRATE
+    //         .blockEntity("aerator", AeratorBlockEntity::new)
+    //         .visual(() -> AeratorVisual::new)
+    //         .validBlock(CRBlocks.AERATOR_BLOCK)
+    //         .renderer(() -> AeratorRenderer::new)
+    //         .register();
 
-    public static final BlockEntityEntry<FishpondBlockEntity> FISHPOND_WALL_ENTITY = Ratatouille.REGISTRATE
-            .blockEntity("fishpond_wall", FishpondBlockEntity::new)
-            .validBlock(CRBlocks.FISHPOND_WALL)
-            .register();
+    // public static final BlockEntityEntry<FishpondBlockEntity> FISHPOND_WALL_ENTITY = Ratatouille.REGISTRATE
+    //         .blockEntity("fishpond_wall", FishpondBlockEntity::new)
+    //         .validBlock(CRBlocks.FISHPOND_WALL)
+    //         .register();
 
     public static void register() {}
 }

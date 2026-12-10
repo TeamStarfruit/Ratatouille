@@ -8,12 +8,10 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import org.forsteri.ratatouille.entry.CRFluids;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -233,43 +231,41 @@ public class CompostFluidTank implements IFluidHandler, INBTSerializable<Compoun
         onContentsChanged();
     }
 
-    private boolean isValidInputFluid(Fluid resource) {
-//        return resource.isSame(CRFluids.COMPOST_RESIDUE_FLUID.get())
-//                || resource.isSame(CRFluids.COMPOST_FLUID.get());
-        return resource.isSame(CRFluids.COMPOST_FLUID.get());
-    }
-
-    public Fluid getFluidAtBlockHeight(int blockHeight, int towerHeight) {
-        if (tanks.isEmpty() || towerHeight <= 0) return FluidStack.EMPTY.getFluid();
-        List<Fluid> liquids = tanks.keySet().stream()
-                .filter(f -> !f.getFluidType().isLighterThanAir())
-                .sorted(Comparator.comparingInt((Fluid f) -> f.getFluidType().getDensity()).reversed())
-                .toList();
-
-        List<Fluid> gases = tanks.keySet().stream()
-                .filter(f -> f.getFluidType().isLighterThanAir())
-                .sorted(Comparator.comparingInt((Fluid f) -> f.getFluidType().getDensity()))
-                .toList();
-
-        float accumulatedHeight = 0;
-        for (Fluid fluid : liquids) {
-            accumulatedHeight += getFilledPercentage(fluid);
-            double height = Math.floor(accumulatedHeight * towerHeight);
-            if (tanks.getOrDefault(fluid, 0) == 0 || isValidInputFluid(fluid)) continue;
-            if (blockHeight <= height)
-                return fluid;
-
-        }
-
-        accumulatedHeight = 0;
-        for (Fluid fluid : gases) {
-            accumulatedHeight += getFilledPercentage(fluid);
-            double height = Math.ceil(accumulatedHeight * towerHeight);
-            if (tanks.getOrDefault(fluid, 0) == 0 || isValidInputFluid(fluid)) continue;
-            if (blockHeight >= towerHeight - height)
-                return fluid;
-        }
-
-        return FluidStack.EMPTY.getFluid();
-    }
+    // hardcore output
+    // private boolean isValidInputFluid(Fluid resource) {
+    //     return resource.isSame(CRFluids.COMPOST_FLUID.get());
+    // }
+    //
+    // public Fluid getFluidAtBlockHeight(int blockHeight, int towerHeight) {
+    //     if (tanks.isEmpty() || towerHeight <= 0) return FluidStack.EMPTY.getFluid();
+    //     List<Fluid> liquids = tanks.keySet().stream()
+    //             .filter(f -> !f.getFluidType().isLighterThanAir())
+    //             .sorted(Comparator.comparingInt((Fluid f) -> f.getFluidType().getDensity()).reversed())
+    //             .toList();
+    //
+    //     List<Fluid> gases = tanks.keySet().stream()
+    //             .filter(f -> f.getFluidType().isLighterThanAir())
+    //             .sorted(Comparator.comparingInt((Fluid f) -> f.getFluidType().getDensity()))
+    //             .toList();
+    //
+    //     float accumulatedHeight = 0;
+    //     for (Fluid fluid : liquids) {
+    //         accumulatedHeight += getFilledPercentage(fluid);
+    //         double height = Math.floor(accumulatedHeight * towerHeight);
+    //         if (tanks.getOrDefault(fluid, 0) == 0 || isValidInputFluid(fluid)) continue;
+    //         if (blockHeight <= height)
+    //             return fluid;
+    //     }
+    //
+    //     accumulatedHeight = 0;
+    //     for (Fluid fluid : gases) {
+    //         accumulatedHeight += getFilledPercentage(fluid);
+    //         double height = Math.ceil(accumulatedHeight * towerHeight);
+    //         if (tanks.getOrDefault(fluid, 0) == 0 || isValidInputFluid(fluid)) continue;
+    //         if (blockHeight >= towerHeight - height)
+    //             return fluid;
+    //     }
+    //
+    //     return FluidStack.EMPTY.getFluid();
+    // }
 }
