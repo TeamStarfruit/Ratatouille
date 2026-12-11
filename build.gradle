@@ -22,7 +22,8 @@ group = mod_group_id
 version = mod_version
 
 base {
-    archivesName = mod_id
+    // create_ratatouille-1.20.1-1.4.1.jar
+    archivesName = "create_${mod_id}-${minecraft_version}"
 }
 
 java {

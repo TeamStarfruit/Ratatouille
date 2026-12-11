@@ -1,0 +1,117 @@
+name: Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      jar_name: ${{ steps.meta.outputs.jar_name }}
+      minecraft_version: ${{ steps.meta.outputs.minecraft_version }}
+      mod_version: ${{ steps.meta.outputs.mod_version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Read mod metadata
+        id: meta
+        run: |
+          prop() {
+            grep -E "^$1[[:space:]]*=" gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]'
+          }
+          mod_id="$(prop mod_id)"
+          minecraft_version="$(prop minecraft_version)"
+          mod_version="$(prop mod_version)"
+          echo "mod_id=${mod_id}" >> "$GITHUB_OUTPUT"
+          echo "minecraft_version=${minecraft_version}" >> "$GITHUB_OUTPUT"
+          echo "mod_version=${mod_version}" >> "$GITHUB_OUTPUT"
+          echo "jar_name=create_${mod_id}-${minecraft_version}-${mod_version}.jar" >> "$GITHUB_OUTPUT"
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run data gen
+        run: ./gradlew runData
+
+      - name: Build with Gradle
+        run: ./gradlew build
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.jar_name }}
+          path: build/libs/${{ steps.meta.outputs.jar_name }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract changelog
+        env:
+          MOD_VERSION: ${{ needs.build.outputs.mod_version }}
+        run: |
+          if [ ! -f CHANGELOG.md ]; then
+            echo "::error::CHANGELOG.md is missing."
+            exit 1
+          fi
+          awk -v ver="$MOD_VERSION" '
+            index($0, "## [" ver "]") == 1 { capture = 1; next }
+            capture && /^## / { exit }
+            capture && /^\[[^]]+\]:/ { exit }
+            capture { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' -e :a -e '/^\n*$/{$d;N;ba}' > release-changelog.md
+          if [ ! -s release-changelog.md ]; then
+            echo "::error::No changelog section found for version ${MOD_VERSION}. Add a \"## [${MOD_VERSION}]\" section to CHANGELOG.md."
+            exit 1
+          fi
+
+      - name: Download jar
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.jar_name }}
+          path: dist
+
+      - name: Publish to CurseForge and Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          curseforge-id: 983234
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          modrinth-id: XM0ifg8q
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          files: dist/${{ needs.build.outputs.jar_name }}
+
+          name: ${{ needs.build.outputs.jar_name }}
+          version: ${{ needs.build.outputs.minecraft_version }}-${{ needs.build.outputs.mod_version }}
+          version-type: release
+          changelog-file: release-changelog.md
+
+          loaders: forge
+          game-versions: ${{ needs.build.outputs.minecraft_version }}
+          game-version-filter: releases
+          java: "17"
+
+          # id(relation){curseforge:project id}{modrinth:project id}
+          # required = must be installed, optional = not required
+          dependencies: |
+            create(required){curseforge:328085}{modrinth:LNytGWDc}
+            farmersdelight(required){curseforge:398521}{modrinth:R2OftAxM}
+            jei(optional){curseforge:238222}{modrinth:u6dRKJwZ}
+            create_central_kitchen(optional){curseforge:820977}{modrinth:btq68HMO}
